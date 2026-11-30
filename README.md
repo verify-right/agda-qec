@@ -2,6 +2,14 @@
 
 Constructive proofs of binary linear algebra, quantum error-correcting codes and decoding algorithms.
 
+Depends on the Agda standard library 2.4.1 and
+[agda-finite-fourier](https://github.com/verify-right/agda-finite-fourier),
+which in turn depends on
+[agda-polynomial-algebra](https://github.com/verify-right/agda-polynomial-algebra);
+register all three in `~/.agda/libraries`. CI pins agda-finite-fourier at
+revision `bfab5e9` and agda-polynomial-algebra at `51becae` in
+[agda.yml](.github/workflows/agda.yml).
+
 ## Results
 
 ### Binary linear algebra
@@ -111,7 +119,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 
 ### Reused mathematics
 
-- [Agda FiniteSums.agda] - finite sums, linearity, exchange of summation and Kronecker delta. Reused from agda-finite-fourier.
+- [Agda FiniteSums.agda] - finite sums, linearity, exchange of summation and Kronecker delta. Imported from agda-finite-fourier.
 - [Agda Bool Properties.agda] - Boolean ring structure.
 - [Agda Fin Properties.agda] - constructive finite existential and universal decision procedures.
 
@@ -123,7 +131,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Lean-QEC CSS.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/CSS.lean
 [Lean-QEC BinSymp.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/BinSymp.lean
 [Lean-QEC SyndromeAction.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Decoding/SyndromeAction.lean
-[Agda FiniteSums.agda]: https://github.com/verify-right/agda-finite-fourier/blob/72b5b977aa90c21d24926eae8d45ecbdbb1c1089/src/Algebra/FiniteSums.agda
+[Agda FiniteSums.agda]: https://github.com/verify-right/agda-finite-fourier/blob/bfab5e9732f0129e5152ee2810161a280a9d5dfa/src/Algebra/FiniteSums.agda
 [Agda Bool Properties.agda]: https://github.com/agda/agda-stdlib/blob/v2.4.1/src/Data/Bool/Properties.agda
 [Hamming]: https://doi.org/10.1002/j.1538-7305.1950.tb00463.x
 [Agda Fin Properties.agda]: https://github.com/agda/agda-stdlib/blob/v2.4.1/src/Data/Fin/Properties.agda
