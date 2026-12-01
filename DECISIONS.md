@@ -25,3 +25,14 @@
   where a counterpart exists (for example `distance⇒correction`), and
   vector definitions are removed once nothing depends on them. The goal
   is a single representation.
+
+Remaining duplicates, to be removed by transport through the bridge:
+
+| Vector definition | Fin-indexed counterpart |
+|---|---|
+| `Vector.Decoder`, `DecoderSearch`, `DistanceDecoder` | `Coding.BoundedDecoder` |
+| `Vector.Finite.allWithin` | `Coding.LowWeight.all-small`, `BoundedDecoder.bounded?` |
+| `Vector.Separation.separator-outside` | `Coding.Distance.outside` |
+| `Vector.LinearAlgebra` addition laws, `PauliAlgebra.dot-add`, `xor-shuffle` | pointwise ring laws, `Binary.dot-add` |
+| `Vector.Certificate.StabilizerWitness` | `Bridge.Code.Stabilizer` |
+| `Vector.CSS.rank` (largest independent row subset) | pivots of `LinearAlgebra.Binary.Elimination` (equality not yet proved) |

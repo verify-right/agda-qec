@@ -310,6 +310,19 @@ See: [Steane]; [Su et al.]; [Lean-QEC RowspaceKernel.lean]
 See: [Robinson], [Tseitin]; [Lean-QEC BitVecSATToDist.lean]
 `lt_dist_sat_sound`, `bitvec_sat_translation_correct`.
 
+### Vector decoders and logical cosets
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `decode?-from-distance : ∀ {n rx rz} (c : Code n rx rz) (d t : ℕ) → DistanceAtLeast c d → 2 * t < d → (e : Vec Pauli n) → weight e ≤ t → Σ (Vec Pauli n) (λ r → (decode? c t (synX c e) (synZ c e) ≡ just r) × StabilizerWitness c (difference r e))` ([DistanceDecoder.agda](src/Coding/Vector/DistanceDecoder.agda)) | $2t<d\implies$ correction | The search decoder corrects every error of weight at most $t$ up to stabilizers. |
+| `steane-decodes-X`, `steane-decodes-Y`, `steane-decodes-Z` ([Decoder.agda](src/Coding/Vector/Examples/Decoder.agda)) | Executable decoding | Single-qubit errors on the Steane code are recovered exactly. |
+| `cover2-sound` ([QuotientCover.agda](src/Coding/Vector/QuotientCover.agda)) | $\ker H_Z\subseteq\mathrm{row}(H_X)\cup(\ell+\mathrm{row}(H_X))$ | For $k=1$, every X-cycle is a stabilizer or lies in the coset of $\ell$. |
+| `steane-partition`, `rl-partition` ([Cosets.agda](src/Coding/Vector/Examples/Cosets.agda)) | Two logical classes | Checked for the Steane code and DM13. |
+| `reject-wrong-k`, `reject-wrong-distance` ([Reject.agda](src/Coding/Vector/Examples/Reject.agda)) | Rejected claims | The checker rejects wrong parameters. |
+
+This decoder and `Coding.BoundedDecoder` implement the same
+specification over the two representations; see [DECISIONS.md](DECISIONS.md).
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
