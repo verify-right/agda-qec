@@ -194,6 +194,34 @@ At the pinned Lean-QEC revision `BB18_X_ker_rank` and `BB18_Z_ker_rank`
 end in `sorry`. The identity minor `identity-columns` gives the
 missing rank bound $11\le\mathrm{rank}(K)$.
 
+### Bounded-distance decoding
+
+[Logical.agda](src/Coding/Logical.agda) decides row-span membership
+and logical operators.
+[Correction.agda](src/Coding/Correction.agda) and
+[BoundedDecoder.agda](src/Coding/BoundedDecoder.agda) prove that
+decoding within half the distance recovers the error up to
+stabilizers. Here `w x z` is the weight of the support of $X^xZ^z$.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `span? : ∀ {m n} (H : Matrix m n) v → Dec (RowSpan H v)` | Decidability of $v\in\mathrm{row}(H)$ | Return coefficients, or refute membership. |
+| `Checks.logical? : ∀ x z → Dec (Logical x z)` | Decidability of logical operators | Decide whether $X^xZ^z$ is a nontrivial logical operator. |
+| `Checks.outside-weight : ∀ d → (∀ v → Kernel Z (lookup v) → (RowSpan X (lookup v) → ⊥) → d ≤ weight v) → (∀ v → Kernel X (lookup v) → (RowSpan Z (lookup v) → ⊥) → d ≤ weight v) → ∀ x z → Logical x z → d ≤ weight (support x z)` | Distance from X and Z distances | Separate bounds for the two sides bound every logical operator. |
+| `same-syndrome : ∀ {m n} (H : Matrix m n) (a b : Vec Bool n) → apply H (lookup a) ≐ apply H (lookup b) → Kernel H (lookup (difference a b))` | $Ha=Hb\implies a+b\in\ker H$ | Equal syndromes differ by a cycle. |
+| `triangle : ∀ {n} (x z y t : Vec Bool n) → w (difference x y) (difference z t) ≤ w x z + w y t` | Triangle inequality | Pauli weight is subadditive. |
+| `Checks.correct-mod-stabilizers : ∀ d → (∀ x z → Logical x z → d ≤ w x z) → ∀ x z y t → apply Z (lookup x) ≐ apply Z (lookup y) → apply X (lookup z) ≐ apply X (lookup t) → w x z + w y t < d → RowSpan X (lookup (difference x y)) × RowSpan Z (lookup (difference z t))` | Correction below the distance | Two errors with equal syndromes and total weight below $d$ differ by a stabilizer. |
+| `bounded? : ∀ n k (P : Vec Bool n → Vec Bool n → Set) → (∀ x z → Dec (P x z)) → Dec (Bits P k)` | Bounded search | Decide a property for some Pauli of weight at most `k`. |
+| `Decode.correct : ∀ d → (∀ x z → CSS.Logical X Z x z → d ≤ w x z) → ∀ r → r N.+ r N.< d → ∀ x z → w x z ≤ r → Outcome r x z (recover? r (apply Z (lookup x)) (apply X (lookup z)))` | $2r<d\implies$ correction | The decoder succeeds and is correct up to stabilizers. |
+| `single-error : BB.Guarantee 1` ([BB18Decoder.agda](src/Coding/BB18Decoder.agda)) | BB18 corrects one error | Every single-qubit Pauli error on BB18 is corrected. |
+
+The guarantees concern binary Pauli errors and syndromes, not
+quantum states, noisy measurements or decoding thresholds.
+
+See: [Gottesman]; [Nielsen–Chuang] Section 10.3;
+[QECLean CodeDistance.lean] `HasCodeDistance.min_weight`;
+[Lean-QEC MLD.lean] (maximum-likelihood decoding of quantum channels).
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -205,6 +233,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 - A. R. [Calderbank–Shor], *Good Quantum Error-Correcting Codes Exist* (1996).
 - A. M. [Steane], *Multiple-Particle Interference and Quantum Error Correction* (1996).
 - D. [Gottesman], *Stabilizer Codes and Quantum Error Correction* (1997).
+- M. A. Nielsen, I. L. Chuang, [Nielsen–Chuang], *Quantum Computation and Quantum Information* (2010).
 - R. W. [Hamming], *Error Detecting and Error Correcting Codes* (1950).
 - D. J. C. MacKay, G. Mitchison, P. L. McFadden, [MacKay–Mitchison–McFadden], *Sparse-Graph Codes for Quantum Error Correction* (2004).
 - A. A. Kovalev, L. P. Pryadko, [Kovalev–Pryadko], *Quantum Kronecker Sum-Product Low-Density Parity-Check Codes with Finite Rate* (2013).
@@ -221,6 +250,8 @@ See [TUTORIALS.md](TUTORIALS.md).
 - [Lean-QEC RowspaceKernel.lean] - kernel bases from rank and orthogonality.
 - [Mathlib RankNullity.lean] - the rank–nullity theorem.
 - [QECLean DistanceX.lean] - nonmembership in a boundary space by an odd pairing.
+- [QECLean CodeDistance.lean] - code distance of stabilizer codes.
+- [Lean-QEC MLD.lean] - maximum-likelihood decoders.
 - [Lean-QEC BB.lean] - bivariate bicycle matrices from cyclic shifts.
 - [Lean-QEC BB18.lean] - the BB18 instance with packed check matrices.
 
@@ -253,3 +284,6 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Lean-QEC RowspaceKernel.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/LinearAlgebra/RowspaceKernel.lean
 [Mathlib RankNullity.lean]: https://github.com/leanprover-community/mathlib4/blob/c5ea00351c28e24afc9f0f84379aa41082b1188f/Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean
 [QECLean DistanceX.lean]: https://github.com/Stavan-Jain/QECLean/blob/47876ae4e0e204e850ae30993d12a3c22c6e4511/QEC/Stabilizer/Codes/RotatedSurface/DistanceX.lean
+[Nielsen–Chuang]: https://doi.org/10.1017/CBO9780511976667
+[QECLean CodeDistance.lean]: https://github.com/Stavan-Jain/QECLean/blob/47876ae4e0e204e850ae30993d12a3c22c6e4511/QEC/Stabilizer/Framework/Core/Logical/CodeDistance.lean
+[Lean-QEC MLD.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Decoding/MLD.lean
