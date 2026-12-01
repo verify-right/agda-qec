@@ -96,6 +96,37 @@ See: [Hamming]; [Agda Fin Properties.agda] `any?`, `all?`.
 The correction guarantees concern classical binary errors,
 not arbitrary quantum errors or multiple-bit corruption.
 
+### Bicycle codes
+
+[CommutingShifts.agda](src/Coding/CommutingShifts.agda) works over
+an arbitrary commutative ring. [Bicycle.agda](src/Coding/Bicycle.agda)
+specializes to binary matrices.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `Family.matrix-action : ∀ a f i → sum n (λ j → entry a i j * f j) ≈ act a f i` | Matrix of a weighted shift | The matrix $\sum_t a_t S_t$ acts as the weighted sum of the coordinate maps $S_t$. |
+| `Family.commute : (∀ t u i → s u (s t i) ≡ s t (s u i)) → ∀ a b f i → act a (act b f) i ≈ act b (act a f) i` | $S_tS_u=S_uS_t\implies AB=BA$ | Linear combinations of commuting coordinate maps commute. |
+| `GroupAction.convolution-action : ∀ a f i → convolution _∙_ a f i ≈ F.act a f i` | $(a*f)(i)=\sum_t a(t)f(t^{-1}i)$ | Group convolution is a weighted sum of translations. |
+| `Blocks.orthogonal : Commute → Orthogonal X Z` | $AB=BA\implies [A\;B][B^T\;A^T]^T=0$ | Commuting square matrices give CSS-orthogonal checks. |
+| `GroupCode.matrix-is-convolution : ∀ f i → apply (F.entry a) f i ≡ convolution (Group._∙_ G) a f i` | Group-algebra checks | The check blocks multiply by $a$ in the group algebra $\mathbb{F}_2[G]$. |
+| `GroupCode.ideal-closed : ∀ f → Kernel (F.entry a) f → Kernel (F.entry a) (apply (F.entry b) f)` | $\ker(a)$ is an ideal | The kernel of a group-algebra check is closed under multiplication by $b$. |
+
+[ProductGroup.agda](src/Coding/ProductGroup.agda) enumerates
+$G\times H$ by `Fin (m * n)` and proves the abelian group laws.
+[BB18.agda](src/Coding/BB18.agda) instantiates the construction on
+$\mathbb{Z}_3\times\mathbb{Z}_3$ with $A=1+x+y$, $B=1+x^2+y^2$.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `orthogonal : Orthogonal X Z` | $H_XH_Z^T=0$ | BB18 is a CSS code. |
+| `x-entries : ∀ i j → X i j ≡ raw i j` | Agreement with Lean-QEC | All 162 entries of $H_X$ equal the packed constant `BB18_X`. |
+| `z-entries : ∀ i j → Z i j ≡ raw i j` | Agreement with Lean-QEC | All 162 entries of $H_Z$ equal the packed constant `BB18_Z`. |
+
+See: [MacKay–Mitchison–McFadden], [Kovalev–Pryadko], [Bravyi et al.];
+[QECLean BBChainComplex.lean] `bbBoundary_comp`;
+[Lean-QEC BB.lean] `BB3_matrix`; [Lean-QEC BB18.lean] `BB18_XZ_orth`;
+[Agda GroupConvolution.agda] `On.fiber-sum`.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -108,6 +139,9 @@ See [TUTORIALS.md](TUTORIALS.md).
 - A. M. [Steane], *Multiple-Particle Interference and Quantum Error Correction* (1996).
 - D. [Gottesman], *Stabilizer Codes and Quantum Error Correction* (1997).
 - R. W. [Hamming], *Error Detecting and Error Correcting Codes* (1950).
+- D. J. C. MacKay, G. Mitchison, P. L. McFadden, [MacKay–Mitchison–McFadden], *Sparse-Graph Codes for Quantum Error Correction* (2004).
+- A. A. Kovalev, L. P. Pryadko, [Kovalev–Pryadko], *Quantum Kronecker Sum-Product Low-Density Parity-Check Codes with Finite Rate* (2013).
+- S. Bravyi et al., [Bravyi et al.], *High-Threshold and Low-Overhead Fault-Tolerant Quantum Memory* (2024).
 
 ### Related formalizations
 
@@ -116,9 +150,12 @@ See [TUTORIALS.md](TUTORIALS.md).
 - [Lean-QEC CSS.lean] - CSS codes from orthogonal matrices.
 - [Lean-QEC BinSymp.lean] - binary symplectic representation of Pauli operators.
 - [Lean-QEC SyndromeAction.lean] - syndrome and Pauli action.
+- [Lean-QEC BB.lean] - bivariate bicycle matrices from cyclic shifts.
+- [Lean-QEC BB18.lean] - the BB18 instance with packed check matrices.
 
 ### Reused mathematics
 
+- [Agda GroupConvolution.agda] - group convolution as a sum over translations. Imported from agda-finite-fourier.
 - [Agda FiniteSums.agda] - finite sums, linearity, exchange of summation and Kronecker delta. Imported from agda-finite-fourier.
 - [Agda Bool Properties.agda] - Boolean ring structure.
 - [Agda Fin Properties.agda] - constructive finite existential and universal decision procedures.
@@ -135,3 +172,9 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Agda Bool Properties.agda]: https://github.com/agda/agda-stdlib/blob/v2.4.1/src/Data/Bool/Properties.agda
 [Hamming]: https://doi.org/10.1002/j.1538-7305.1950.tb00463.x
 [Agda Fin Properties.agda]: https://github.com/agda/agda-stdlib/blob/v2.4.1/src/Data/Fin/Properties.agda
+[MacKay–Mitchison–McFadden]: https://doi.org/10.1109/TIT.2004.834737
+[Kovalev–Pryadko]: https://doi.org/10.1103/PhysRevA.88.012311
+[Bravyi et al.]: https://doi.org/10.1038/s41586-024-07107-7
+[Lean-QEC BB.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/BB.lean
+[Lean-QEC BB18.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/BB/BB18.lean
+[Agda GroupConvolution.agda]: https://github.com/verify-right/agda-finite-fourier/blob/bfab5e9732f0129e5152ee2810161a280a9d5dfa/src/Fourier/GroupConvolution.agda
