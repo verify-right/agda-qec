@@ -297,6 +297,19 @@ from `correct-mod-stabilizers` through this bridge.
 See: [Steane]; [Su et al.]; [Lean-QEC RowspaceKernel.lean]
 `Matrix.rank_le_of_submatrix_independent`.
 
+### Separation and SAT-based distance bounds
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `separate : ∀ v → (RowSpan H v → ⊥) → Separator v` ([Separation.agda](src/Coding/Separation.agda)) | $v\notin\mathrm{row}(H)\implies\exists u\in\ker H,\ u\cdot v=1$ | Nonmembership has a separating kernel vector. |
+| `unsat : ∀ {n} {axioms : List (Clause n)} (p : Proof axioms) → check p ≡ true → (a : Bits n) → formulaValue a axioms ≡ true → ⊥` ([Resolution.agda](src/Sat/Resolution.agda)) | Soundness of resolution | A checked refutation leaves no satisfying assignment. |
+| `For.low-error⇒satisfiable : (e : Vec Pauli n) → weight e < d → logical c e ≡ true → Σ (Bits numVars) (λ a → Sat.formulaValue a cssCNF ≡ true)` ([CSSCNF.agda](src/Sat/CSSCNF.agda)) | Encoding soundness | Every logical operator of weight below $d$ satisfies the generated CNF. |
+| `For.resolution⇒distance : (p : Sat.Proof cssCNF) → Sat.check p ≡ true → DistanceAtLeast c d` | Refutation ⇒ $d$ lower bound | A checked refutation proves the distance bound. |
+| `checked-refutation⇒verified` ([RankedCSS.agda](src/Sat/RankedCSS.agda)) | $[[n,k,d]]$ certificate | Rank certificates, a refutation and a witness give `Verified`. |
+
+See: [Robinson], [Tseitin]; [Lean-QEC BitVecSATToDist.lean]
+`lt_dist_sat_sound`, `bitvec_sat_translation_correct`.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -315,6 +328,8 @@ See [TUTORIALS.md](TUTORIALS.md).
 - E. [Prange], *The Use of Information Sets in Decoding Cyclic Codes* (1962).
 - J.-P. Tillich, G. Zémor, [Tillich–Zémor], *Quantum LDPC Codes with Positive Rate and Minimum Distance Proportional to the Square Root of the Blocklength* (2014).
 - A. Yu. [Kitaev], *Fault-Tolerant Quantum Computation by Anyons* (2003).
+- J. A. [Robinson], *A Machine-Oriented Logic Based on the Resolution Principle* (1965).
+- G. S. [Tseitin], *On the Complexity of Derivation in Propositional Calculus* (1968; English translation 1983).
 - Su et al., [Su et al.], *Discovery of Optimal Quantum Codes via Reinforcement Learning* (2025).
 - S. Bravyi et al., [Bravyi et al.], *High-Threshold and Low-Overhead Fault-Tolerant Quantum Memory* (2024).
 
@@ -331,6 +346,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 - [QECLean CodeDistance.lean] - code distance of stabilizer codes.
 - [Lean-QEC MLD.lean] - maximum-likelihood decoders.
 - [Lean-QEC BB72.lean] - the BB72 instance and its distance lower bound.
+- [Lean-QEC BitVecSATToDist.lean] - distance bounds from bit-vector SAT queries.
 - [Lean-QEC BB.lean] - bivariate bicycle matrices from cyclic shifts.
 - [Lean-QEC BB18.lean] - the BB18 instance with packed check matrices.
 
@@ -372,3 +388,6 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Kitaev]: https://doi.org/10.1016/S0003-4916(02)00018-0
 [Lean-QEC BB72.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/BB/BB72.lean
 [Su et al.]: https://doi.org/10.1103/PhysRevApplied.23.034048
+[Robinson]: https://doi.org/10.1145/321250.321253
+[Tseitin]: https://doi.org/10.1007/978-3-642-81955-1_28
+[Lean-QEC BitVecSATToDist.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/BitVecSATToDist.lean
