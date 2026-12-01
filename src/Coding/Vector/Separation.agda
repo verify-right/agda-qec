@@ -13,6 +13,8 @@ open import Coding.Vector.Finite
 open import Coding.Vector.CSS
 open import Coding.Vector.Certificate using (false≠true)
 open import Coding.Vector.PauliAlgebra using (dot-add)
+import Coding.Binary as Bin
+import Coding.Vector.Bridge as B
 open import Coding.Vector.LinearAlgebra using (add-assoc; add-self; add-zero-left)
 
 -- A dual vector that vanishes on all rows but detects v.
@@ -22,13 +24,18 @@ Orthogonal rows w = (i : Fin.Fin _) → dot w (lookup rows i) ≡ false
 Separator : ∀ {m n} → Matrix m n → Bits n → Set
 Separator {n = n} rows v = Σ (Bits n) (λ w → Orthogonal rows w × (dot w v ≡ true))
 
+-- Dot product laws, transported from Coding.Binary.
 dot-comm : ∀ {n} (x y : Bits n) → dot x y ≡ dot y x
-dot-comm [] [] = refl
-dot-comm (x ∷ xs) (y ∷ ys) = cong₂ _xor_ (Bool.∧-comm x y) (dot-comm xs ys)
+dot-comm x y = trans (B.dot-word x y)
+  (trans (Bin.dot-comm (B.word x) (B.word y)) (sym (B.dot-word y x)))
 
 dot-add-left : ∀ {n} (x y z : Bits n) → dot (add x y) z ≡ (dot x z xor dot y z)
-dot-add-left x y z = trans (dot-comm (add x y) z)
-  (trans (dot-add z x y) (cong₂ _xor_ (dot-comm z x) (dot-comm z y)))
+dot-add-left x y z = trans (B.dot-word (add x y) z)
+  (trans (Bin.dot-comm (B.word (add x y)) (B.word z))
+  (trans (Bin.dot-cong (B.word z) (B.add x y))
+  (trans (Bin.dot-add (B.word z) (B.word x) (B.word y))
+  (cong₂ _xor_ (trans (Bin.dot-comm (B.word z) (B.word x)) (sym (B.dot-word x z)))
+               (trans (Bin.dot-comm (B.word z) (B.word y)) (sym (B.dot-word y z)))))))
 
 dot-zeros : ∀ {n} (x : Bits n) → dot (zeros n) x ≡ false
 dot-zeros [] = refl
