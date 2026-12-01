@@ -54,6 +54,8 @@ dot-add-left p r x = E.trans (dot-comm _ x)
   (E.trans (dot-add x p r) (cong₂ _xor_ (dot-comm x p) (dot-comm x r)))
 apply-cong : ∀ {m n} (H : Matrix m n) (f g : Word n) → f ≐ g → apply H f ≐ apply H g
 apply-cong H f g eq i = dot-cong (H i) eq
+apply-congˡ : ∀ {m n} (M N : Matrix m n) → (∀ i j → M i j ≡ N i j) → ∀ x → apply M x ≐ apply N x
+apply-congˡ {n = n} M N eq x i = S.sum-cong n _ _ (λ j → cong (_∧ x j) (eq i j))
 syndrome-add : ∀ {m n} (H : Matrix m n) e f → apply H (e ⊞ f) ≐ (apply H e ⊞ apply H f)
 syndrome-add H e f i = dot-add (H i) e f
 syndrome-coset : ∀ {m n} (H : Matrix m n) e c → Kernel H c → apply H (e ⊞ c) ≐ apply H e
