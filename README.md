@@ -160,6 +160,40 @@ See: [Prange]; [Mathlib RankNullity.lean]
 `LinearMap.finrank_range_add_finrank_ker`;
 [Lean-QEC RowspaceKernel.lean] `Matrix.is_ker_for_of_rank_sum_mutually_orth`.
 
+### Distance of CSS codes
+
+[Distance.agda](src/Coding/Distance.agda) defines row-span
+membership, the support of a Pauli operator and logical operators.
+[LowWeight.agda](src/Coding/LowWeight.agda) enumerates binary words
+of bounded weight.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `outside : ∀ {m n} (H : Matrix m n) v w → Kernel H w → dot w v ≡ true → RowSpan H v → ⊥` | $Hw=0,\ w\cdot v=1\implies v\notin\mathrm{row}(H)$ | An odd-pairing kernel word refutes row-span membership. |
+| `sound : ∀ n k p → T (all-small n k p) → ∀ xs → weight xs ≤ k → T (p xs)` | Bounded-weight enumeration | A successful check covers every word of weight at most `k`. |
+| `CSS.lower : ∀ d → (∀ v → weight v ≤ d → Kernel Z (lookup v) → RowSpan X (lookup v)) → (∀ v → weight v ≤ d → Kernel X (lookup v) → RowSpan Z (lookup v)) → ∀ x z → Logical x z → N.suc d ≤ weight (support x z)` | Distance lower bound | If every short cycle is a stabilizer, every logical operator is long. |
+
+### BB18 distance and kernel basis
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `lower-four : ∀ x z → Code.Logical x z → 4 N.≤ weight (D.support x z)` ([BB18Distance.agda](src/Coding/BB18Distance.agda)) | $d\ge 4$ | Every logical operator of BB18 has weight at least four. |
+| `logical-four : Code.Logical u zeros` | Logical witness | A pure-X operator of weight four is logical. |
+| `attains-four : weight (D.support u zeros) ≡ 4` | $d\le 4$ | The witness has weight four. |
+| `seven : pivots Solution.e ≡ 7` ([BB18Basis.agda](src/Coding/BB18Basis.agda)) | Rank 7 | Elimination finds seven pivots. |
+| `eleven : Solution.nullity ≡ 11` | Nullity 11 | Elimination finds eleven free columns. |
+| `kernel-mask : ∀ i j → K i j ≡ packedK i j` | Agreement with Lean-QEC | `K` is the packed constant `BB18_X_ker`. |
+| `identity-columns : ∀ i j → K i (position Solution.e j) ≡ delta j i` | Identity minor | `K` restricts to the identity on the free columns. |
+| `transfer : ∀ (M : Matrix 9 18) → (∀ i j → M i j ≡ BB.raw i j) → ∀ x → Kernel M x → RowSpan K x` | $\ker H_X=\ker H_Z=\mathrm{row}(K)$ | The rows of `K` span the kernel of each check matrix. |
+
+See: [Gottesman]; [Lean-QEC BB18.lean] `BB18_dist_4`, `BB18_X_ker_rank`,
+`BB18_X_ker_is_ker`; [QECLean DistanceX.lean]
+`middleColChain_not_mem_boundaries`.
+
+At the pinned Lean-QEC revision `BB18_X_ker_rank` and `BB18_Z_ker_rank`
+end in `sorry`. The identity minor `identity-columns` gives the
+missing rank bound $11\le\mathrm{rank}(K)$.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -186,6 +220,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 - [Lean-QEC SyndromeAction.lean] - syndrome and Pauli action.
 - [Lean-QEC RowspaceKernel.lean] - kernel bases from rank and orthogonality.
 - [Mathlib RankNullity.lean] - the rank–nullity theorem.
+- [QECLean DistanceX.lean] - nonmembership in a boundary space by an odd pairing.
 - [Lean-QEC BB.lean] - bivariate bicycle matrices from cyclic shifts.
 - [Lean-QEC BB18.lean] - the BB18 instance with packed check matrices.
 
@@ -217,3 +252,4 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Prange]: https://doi.org/10.1109/TIT.1962.1057777
 [Lean-QEC RowspaceKernel.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/LinearAlgebra/RowspaceKernel.lean
 [Mathlib RankNullity.lean]: https://github.com/leanprover-community/mathlib4/blob/c5ea00351c28e24afc9f0f84379aa41082b1188f/Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean
+[QECLean DistanceX.lean]: https://github.com/Stavan-Jain/QECLean/blob/47876ae4e0e204e850ae30993d12a3c22c6e4511/QEC/Stabilizer/Codes/RotatedSurface/DistanceX.lean
