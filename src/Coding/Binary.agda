@@ -42,6 +42,8 @@ dot-add : ∀ {n} (a b c : Word n) → dot a (b ⊞ c) ≡ dot a b xor dot a c
 dot-add {n} a b c = E.trans (S.sum-cong n _ _ (λ i → Law.distribˡ (a i) (b i) (c i))) (S.sum-add n _ _)
 dot-unit : ∀ {n} (a : Word n) j → dot a (delta j) ≡ a j
 dot-unit {n} a j = E.trans (dot-comm a (delta j)) (S.select n j a)
+apply-cong : ∀ {m n} (H : Matrix m n) (f g : Word n) → f ≐ g → apply H f ≐ apply H g
+apply-cong {n = n} H f g eq i = S.sum-cong n _ _ (λ j → cong (H i j ∧_) (eq j))
 syndrome-add : ∀ {m n} (H : Matrix m n) e f → apply H (e ⊞ f) ≐ (apply H e ⊞ apply H f)
 syndrome-add H e f i = dot-add (H i) e f
 syndrome-coset : ∀ {m n} (H : Matrix m n) e c → Kernel H c → apply H (e ⊞ c) ≐ apply H e
