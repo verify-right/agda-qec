@@ -222,6 +222,27 @@ See: [Gottesman]; [Nielsen–Chuang] Section 10.3;
 [QECLean CodeDistance.lean] `HasCodeDistance.min_weight`;
 [Lean-QEC MLD.lean] (maximum-likelihood decoding of quantum channels).
 
+### Spectral description of bicycle checks
+
+[SpectralCheck.agda](src/Coding/SpectralCheck.agda) works over an
+arbitrary commutative ring with a bicharacter table from
+agda-finite-fourier.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `Checks.at-frequency : ∀ p q i → F (syndrome p q) i ≈ F a i * F p i + F b i * F q i` | $\widehat{a*p+b*q}=\hat a\hat p+\hat b\hat q$ | The Fourier transform diagonalizes the checks. |
+| `Checks.kernel⇒frequency : ∀ p q → syndrome p q ∼ O → ∀ i → F a i * F p i + F b i * F q i ≈ 0#` | Kernel ⇒ spectral equations | Kernel words satisfy one equation per frequency. |
+| `Checks.Fourier.frequency⇒kernel : ∀ p q → (∀ i → F a i * F p i + F b i * F q i ≈ 0#) → syndrome p q ∼ O` | Converse, for invertible $\lvert G\rvert$ | Spectral equations determine the kernel. |
+| `Augment.product : ∀ a f → aug (C.convolution op a f) ≈ aug a * aug f` | $\varepsilon(a*f)=\varepsilon(a)\varepsilon(f)$ | Augmentation is multiplicative. |
+| `Check.even-cycle : A.aug a ≡ true → A.aug b ≡ true → ∀ p q → Kernel AB.Checks.X (cat p q) → A.aug p xor A.aug q ≡ false` ([Parity.agda](src/Coding/Parity.agda)) | Odd-weight checks ⇒ even cycles | Every X-cycle has even weight. |
+| `trivial-character : ∀ {n} (G : Group n) (c : Character G) i → value c i ≡ true` ([CyclicSpectrum.agda](src/Coding/CyclicSpectrum.agda)) | $\mathbb{F}_2^\times=\{1\}$ | Binary characters are trivial. |
+| `nilpotent : C.On.difference C2.cyclic epsilon epsilon ≐ zero` | $(1+x)^2=0$ in $\mathbb{F}_2[C_2]$ | The group algebra of an even group is not semisimple. |
+| `multiplicative : ∀ a b → encode (cyclic-product a b) ≡ product (encode a) (encode b)` | $\mathbb{F}_2[C_3]\cong\mathbb{F}_2\times\mathbb{F}_4$ | Evaluation at $1$ and $\omega$ is a ring isomorphism (with `left`, `right`, `additive`). |
+| `square-zero : A.F.act a a ≐ zero` ([EvenGrid.agda](src/Coding/EvenGrid.agda)) | $a*a=0$ | A nonzero check on the $2\times2$ grid squares to zero. |
+
+See: [Kovalev–Pryadko]; [QECLean BBChainComplex.lean]
+`cycle_support_even`; [Agda Pairing.agda] `Table.diagonalizes`.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -257,6 +278,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 
 ### Reused mathematics
 
+- [Agda Pairing.agda] - Fourier diagonalization of group-algebra convolution. Imported from agda-finite-fourier.
 - [Agda GroupConvolution.agda] - group convolution as a sum over translations. Imported from agda-finite-fourier.
 - [Agda FiniteSums.agda] - finite sums, linearity, exchange of summation and Kronecker delta. Imported from agda-finite-fourier.
 - [Agda Bool Properties.agda] - Boolean ring structure.
@@ -287,3 +309,4 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Nielsen–Chuang]: https://doi.org/10.1017/CBO9780511976667
 [QECLean CodeDistance.lean]: https://github.com/Stavan-Jain/QECLean/blob/47876ae4e0e204e850ae30993d12a3c22c6e4511/QEC/Stabilizer/Framework/Core/Logical/CodeDistance.lean
 [Lean-QEC MLD.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Decoding/MLD.lean
+[Agda Pairing.agda]: https://github.com/verify-right/agda-finite-fourier/blob/bfab5e9732f0129e5152ee2810161a280a9d5dfa/src/Fourier/Pairing.agda

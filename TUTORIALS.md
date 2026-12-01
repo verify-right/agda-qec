@@ -6,3 +6,4 @@
 - [Certified Gaussian elimination over GF(2)](docs/004_gaussian-elimination.md)
 - [The BB18 code: kernel dimension and distance four](docs/005_bb18-distance.md)
 - [Bounded-distance decoding of CSS codes](docs/006_bounded-decoding.md)
+- [Group-algebra checks in the Fourier basis](docs/007_spectral-checks.md)
