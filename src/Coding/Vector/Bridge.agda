@@ -9,7 +9,7 @@ open import Coding.Correction using (w)
 import Coding.Vector.Finite as VF
 import Coding.Vector.CSS as V
 import Coding.Vector.Certificate as VC
-import Coding.Vector.DistanceCorrection as VD
+import Coding.Vector.Distance as VD
 import Coding.Vector.PauliAlgebra as VP
 open VF using (Pauli)
 open import Data.Bool.Properties using (∧-zeroʳ; ∧-identityʳ)

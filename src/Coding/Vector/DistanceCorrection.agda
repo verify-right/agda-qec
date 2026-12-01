@@ -1,51 +1,26 @@
 {-# OPTIONS --safe --without-K #-}
+-- Correction below half the distance, transported from
+-- Coding.Correction through Coding.Vector.Bridge.
 module Coding.Vector.DistanceCorrection where
 
-open import Data.Bool.Base using (true; false)
-open import Data.Nat.Base using (ℕ; _+_; _*_; _≤_; _<_; pred)
+open import Data.Bool.Base using (_xor_)
+open import Data.Nat.Base using (ℕ; _+_; _*_; _≤_; _<_)
 import Data.Nat.Properties as Nat
-open import Data.Vec.Base using (Vec)
-open import Data.Empty using (⊥; ⊥-elim)
-open import Relation.Binary.PropositionalEquality using (_≡_; sym; trans)
+open import Data.Vec.Base using (Vec; []; _∷_; lookup; zipWith)
+open import Data.Product.Base using (_,_; proj₁; proj₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 open import Coding.Vector.Finite
 open import Coding.Vector.CSS
 open import Coding.Vector.Certificate
-open import Coding.Vector.PauliAlgebra
+open import Coding.Vector.PauliAlgebra using (map-difference; x-add; z-add)
+open import Coding.Vector.Distance public
+import Coding.Vector.Bridge as B
+import Coding.Correction as C
+open import Coding.Distance using (RowSpan)
 
--- Semantic lower bound: a small undetectable error is a stabilizer.
--- Exact distance additionally requires a logical witness of weight d.
-DistanceAtLeast : ∀ {n rx rz} → Code n rx rz → ℕ → Set
-DistanceAtLeast {n} {rx} {rz} c d =
-  (e : Vec Pauli n) → weight e < d → synX c e ≡ zeros rx → synZ c e ≡ zeros rz →
-  StabilizerWitness c e
-
--- No nontrivial logical error of weight below d. Membership is decidable.
-NoLogicalBelow : ∀ {n rx rz} → Code n rx rz → ℕ → Set
-NoLogicalBelow {n} {rx} {rz} c d =
-  (e : Vec Pauli n) → weight e < d → synX c e ≡ zeros rx → synZ c e ≡ zeros rz →
-  (StabilizerWitness c e → ⊥) → ⊥
-
-noLogical⇒distance : ∀ {n rx rz} (c : Code n rx rz) (d : ℕ) →
-  NoLogicalBelow c d → DistanceAtLeast c d
-noLogical⇒distance c d noLogical e w sx sz with stabilizer c e in isStabilizer
-... | true = stabilizer-sound c e isStabilizer
-... | false = ⊥-elim (noLogical e w sx sz (λ st → false≠true
-  (trans (sym isStabilizer) (stabilizer-complete c e st))))
-
-distance⇒noLogical : ∀ {n rx rz} (c : Code n rx rz) (d : ℕ) →
-  DistanceAtLeast c d → NoLogicalBelow c d
-distance⇒noLogical c d lower e w sx sz notStabilizer = notStabilizer (lower e w sx sz)
-
--- The old exhaustive distance checker supplies the semantic lower bound;
--- no pair-of-errors correction check is used.
-distanceLower-sound : ∀ {n rx rz} (c : Code n rx rz) (d : ℕ) →
-  distanceLower c d ≡ true → DistanceAtLeast c d
-distanceLower-sound c d lower e w sx sz with stabilizer c e in isStabilizer
-... | true = stabilizer-sound c e isStabilizer
-... | false = ⊥-elim (false≠true (trans
-  (sym (distance-lower-sound c d lower e (Nat.<⇒≤pred w)))
-  (and-intro (and-intro (vecEq-complete (synX c e) (zeros _) sx)
-    (vecEq-complete (synZ c e) (zeros _) sz)) (not-false isStabilizer))))
+add-zipWith : ∀ {n} (a b : Bits n) → add a b ≡ zipWith _xor_ a b
+add-zipWith [] [] = refl
+add-zipWith (x ∷ a) (y ∷ b) = cong ((x xor y) ∷_) (add-zipWith a b)
 
 twice-as-sum : ∀ {t d} → 2 * t < d → t + t < d
 twice-as-sum {t} h rewrite Nat.+-identityʳ t = h
@@ -57,10 +32,21 @@ distance⇒correction : ∀ {n rx rz} (c : Code n rx rz) (d t : ℕ) →
   synX c a ≡ synX c b → synZ c a ≡ synZ c b →
   StabilizerWitness c (difference a b)
 distance⇒correction c d t lower two-t<d a b wa wb sx sz =
-  lower (difference a b)
-    (Nat.≤-<-trans (Nat.≤-trans (weight-difference a b) (Nat.+-mono-≤ wa wb))
-      (twice-as-sum {t = t} {d = d} two-t<d))
-    (same-synX-zero c a b sx) (same-synZ-zero c a b sz)
+  K.stabilizer-from (difference a b)
+    (subst (λ v → RowSpan K.HX (lookup v)) (sym dx) (proj₁ residual) ,
+     subst (λ v → RowSpan K.HZ (lookup v)) (sym dz) (proj₂ residual))
+  where
+  module K = B.Code c
+  dx = trans (map-difference xBit x-add a b) (add-zipWith (B.xs a) (B.xs b))
+  dz = trans (map-difference zBit z-add a b) (add-zipWith (B.zs a) (B.zs b))
+  small : C.w (B.xs a) (B.zs a) + C.w (B.xs b) (B.zs b) < d
+  small = subst (_< d) (cong₂ _+_ (B.weight a) (B.weight b))
+    (Nat.≤-<-trans (Nat.+-mono-≤ wa wb) (twice-as-sum {t = t} {d = d} two-t<d))
+  residual = C.Checks.correct-mod-stabilizers K.HX K.HZ d (K.distance-to d lower)
+    (B.xs a) (B.zs a) (B.xs b) (B.zs b)
+    (λ i → trans (sym (K.synZ a i)) (trans (cong (λ u → lookup u i) sz) (K.synZ b i)))
+    (λ i → trans (sym (K.synX a i)) (trans (cong (λ u → lookup u i) sx) (K.synX b i)))
+    small
 
 -- An exact-distance specification supplies this lower-bound premise,
 -- plus a witness at d (which is not needed for the correction theorem).
