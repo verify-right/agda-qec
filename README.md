@@ -243,6 +243,23 @@ agda-finite-fourier.
 See: [Kovalev–Pryadko]; [QECLean BBChainComplex.lean]
 `cycle_support_even`; [Agda Pairing.agda] `Table.diagonalizes`.
 
+### Hypergraph products and larger bicycle codes
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `Product.chain : ∀ c i j → boundary₁ (boundary₂ c) i j ≡ false` ([HypergraphProduct.agda](src/Coding/HypergraphProduct.agda)) | $\partial_1\partial_2=0$ | The hypergraph product of any two binary checks is a chain complex. |
+| `Torus.boundary-squared` ([BicycleGrid.agda](src/Coding/BicycleGrid.agda)) | Toric code | Products of cyclic incidence matrices give periodic toric checks. |
+| `Grid.Code.css` | $H_XH_Z^T=0$ | BB72 ($6\times6$) and BB144 ($12\times6$) are CSS codes. |
+| `logical : Code.Logical u zeros` ([BB72Logical.agda](src/Coding/BB72Logical.agda)) | Logical witness | A pure-X operator on BB72 is logical. |
+| `six : weight (support u zeros) ≡ 6` | $d\le 6$ | The witness has weight six. |
+
+The BB72 matrices here are not compared entrywise with the Lean-QEC
+constants. Lean-QEC proves the lower bound `BB72_dist_6`; the
+two bounds are not composed formally.
+
+See: [Tillich–Zémor], [Kitaev], [Bravyi et al.];
+[Lean-QEC BB72.lean] `BB72_dist_6`.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -259,6 +276,8 @@ See [TUTORIALS.md](TUTORIALS.md).
 - D. J. C. MacKay, G. Mitchison, P. L. McFadden, [MacKay–Mitchison–McFadden], *Sparse-Graph Codes for Quantum Error Correction* (2004).
 - A. A. Kovalev, L. P. Pryadko, [Kovalev–Pryadko], *Quantum Kronecker Sum-Product Low-Density Parity-Check Codes with Finite Rate* (2013).
 - E. [Prange], *The Use of Information Sets in Decoding Cyclic Codes* (1962).
+- J.-P. Tillich, G. Zémor, [Tillich–Zémor], *Quantum LDPC Codes with Positive Rate and Minimum Distance Proportional to the Square Root of the Blocklength* (2014).
+- A. Yu. [Kitaev], *Fault-Tolerant Quantum Computation by Anyons* (2003).
 - S. Bravyi et al., [Bravyi et al.], *High-Threshold and Low-Overhead Fault-Tolerant Quantum Memory* (2024).
 
 ### Related formalizations
@@ -273,6 +292,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 - [QECLean DistanceX.lean] - nonmembership in a boundary space by an odd pairing.
 - [QECLean CodeDistance.lean] - code distance of stabilizer codes.
 - [Lean-QEC MLD.lean] - maximum-likelihood decoders.
+- [Lean-QEC BB72.lean] - the BB72 instance and its distance lower bound.
 - [Lean-QEC BB.lean] - bivariate bicycle matrices from cyclic shifts.
 - [Lean-QEC BB18.lean] - the BB18 instance with packed check matrices.
 
@@ -310,3 +330,6 @@ See [TUTORIALS.md](TUTORIALS.md).
 [QECLean CodeDistance.lean]: https://github.com/Stavan-Jain/QECLean/blob/47876ae4e0e204e850ae30993d12a3c22c6e4511/QEC/Stabilizer/Framework/Core/Logical/CodeDistance.lean
 [Lean-QEC MLD.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Decoding/MLD.lean
 [Agda Pairing.agda]: https://github.com/verify-right/agda-finite-fourier/blob/bfab5e9732f0129e5152ee2810161a280a9d5dfa/src/Fourier/Pairing.agda
+[Tillich–Zémor]: https://doi.org/10.1109/TIT.2013.2292061
+[Kitaev]: https://doi.org/10.1016/S0003-4916(02)00018-0
+[Lean-QEC BB72.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/BB/BB72.lean
