@@ -281,6 +281,22 @@ Fin-indexed definitions used elsewhere.
 `Coding.Vector.DistanceCorrection.distance⇒correction` is obtained
 from `correct-mod-stabilizers` through this bridge.
 
+### Rank certificates
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `dual-independent : ∀ {m n} (rows : Matrix m n) (mask : Bits m) (duals : Matrix m n) → dualCheck rows mask duals ≡ true → independent rows mask ≡ true` ([DualIndependence.agda](src/Coding/Vector/Rank/DualIndependence.agda)) | Triangular duals ⇒ independence | Dual vectors certify independence without enumeration. |
+| `bits-injection-bound` ([Pigeonhole.agda](src/Coding/Vector/Rank/Pigeonhole.agda)) | No injection $\mathbb{F}_2^k\to\mathbb{F}_2^r$ for $k>r$ | Pigeonhole principle for binary vectors. |
+| `factorized-upper : ∀ {m n r} (rows : Matrix m n) (basis : Matrix r n) (coefficients : Matrix m r) → ((i : Fin.Fin m) → lookup rows i ≡ lincomb basis (lookup coefficients i)) → rank rows ≤ r` ([Factorization.agda](src/Coding/Vector/Rank/Factorization.agda)) | $H=CB\implies\mathrm{rank}\,H\le r$ | A factorization bounds the rank. |
+| `rankCheck-sound : ∀ {m n r} (rows : Matrix m n) (cert : RankCertificate n m r) → rankCheck rows cert ≡ true → rank rows ≡ r` ([Dual.agda](src/Coding/Vector/Rank/Dual.agda)) | Exact rank | A checked certificate determines the rank. |
+| `checkDistance-sound : ∀ {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) → checkDistance c k d w ≡ true → Verified c k d w` ([DistanceCertificate.agda](src/Coding/Vector/DistanceCertificate.agda)) | $[[n,k,d]]$ certificate | Commutation, $k$, distance and correction from one check. |
+| `steane-verified : Verified steane 1 3 logicalX` ([Steane.agda](src/Coding/Vector/Examples/Steane.agda)) | $[[7,1,3]]$ | The Steane code. |
+| `rl-rank-x`, `rl-lower`, `rl-witness` ([RL13.agda](src/Coding/Vector/Examples/RL13.agda)) | $[[13,1,4]]$ | DM13 of Su et al. |
+| `preprint-rejected : commutes preprint ≡ false` ([RL13Preprint.agda](src/Coding/Vector/Examples/RL13Preprint.agda)) | Non-commuting checks | The arXiv v2 matrices of DM13 do not define a CSS code. |
+
+See: [Steane]; [Su et al.]; [Lean-QEC RowspaceKernel.lean]
+`Matrix.rank_le_of_submatrix_independent`.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).
@@ -299,6 +315,7 @@ See [TUTORIALS.md](TUTORIALS.md).
 - E. [Prange], *The Use of Information Sets in Decoding Cyclic Codes* (1962).
 - J.-P. Tillich, G. Zémor, [Tillich–Zémor], *Quantum LDPC Codes with Positive Rate and Minimum Distance Proportional to the Square Root of the Blocklength* (2014).
 - A. Yu. [Kitaev], *Fault-Tolerant Quantum Computation by Anyons* (2003).
+- Su et al., [Su et al.], *Discovery of Optimal Quantum Codes via Reinforcement Learning* (2025).
 - S. Bravyi et al., [Bravyi et al.], *High-Threshold and Low-Overhead Fault-Tolerant Quantum Memory* (2024).
 
 ### Related formalizations
@@ -354,3 +371,4 @@ See [TUTORIALS.md](TUTORIALS.md).
 [Tillich–Zémor]: https://doi.org/10.1109/TIT.2013.2292061
 [Kitaev]: https://doi.org/10.1016/S0003-4916(02)00018-0
 [Lean-QEC BB72.lean]: https://github.com/VerifiedQC/Lean-QEC/blob/3ecc50283caaa257c9da3a000ab57c5401039e2e/LeanQEC/Stabilizer/Examples/BB/BB72.lean
+[Su et al.]: https://doi.org/10.1103/PhysRevApplied.23.034048

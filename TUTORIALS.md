@@ -8,3 +8,4 @@
 - [Bounded-distance decoding of CSS codes](docs/006_bounded-decoding.md)
 - [Group-algebra checks in the Fourier basis](docs/007_spectral-checks.md)
 - [Hypergraph products and larger bicycle codes](docs/008_hypergraph-product.md)
+- [Rank certificates](docs/009_rank-certificates.md)
