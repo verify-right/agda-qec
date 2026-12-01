@@ -260,6 +260,27 @@ two bounds are not composed formally.
 See: [Tillich–Zémor], [Kitaev], [Bravyi et al.];
 [Lean-QEC BB72.lean] `BB72_dist_6`.
 
+### Vector representation and its bridge
+
+`Coding.Vector.*` represents words as `Vec Bool n`, check matrices as
+lists of rows and Pauli strings over `{I, X, Y, Z}`, with Boolean
+checkers that are evaluated by normalization. The SAT encoding and the
+rank certificates below are stated in this representation.
+[Bridge.agda](src/Coding/Vector/Bridge.agda) relates it to the
+Fin-indexed definitions used elsewhere.
+
+| Agda theorem | Mathematical content | Meaning |
+|---|---|---|
+| `word-bits`, `bits-word` | $\mathrm{Vec}\,\mathrm{Bool}\,n\cong(\mathrm{Fin}\,n\to\mathrm{Bool})$ | `lookup` and `tabulate` are inverse. |
+| `dot-word : ∀ {n} (a b : V.Bits n) → V.dot a b ≡ dot (word a) (word b)` | Same dot product | The recursive dot product is the finite sum. |
+| `lincomb : ∀ {m n} (H : V.Matrix m n) cs → word (V.lincomb H cs) ≐ apply (tr (matrix H)) (word cs)` | $\sum_i c_iH_i=H^Tc$ | A combination of rows is multiplication by the transpose. |
+| `weight : ∀ {n} (e : Vec Pauli n) → VF.weight e ≡ w (xs e) (zs e)` | Same Pauli weight | Pauli weight is the weight of the union of the X and Z supports. |
+| `Code.distance-to : ∀ d → VD.DistanceAtLeast c d → ∀ x z → Logical x z → d ≤ w x z` | Same distance | The vector distance predicate implies the bound on logical operators. |
+| `Code.distance-from : ∀ d → (∀ x z → Logical x z → d ≤ w x z) → VD.DistanceAtLeast c d` | Converse | The two distance predicates are equivalent. |
+
+`Coding.Vector.DistanceCorrection.distance⇒correction` is obtained
+from `correct-mod-stabilizers` through this bridge.
+
 ## Tutorials
 
 See [TUTORIALS.md](TUTORIALS.md).

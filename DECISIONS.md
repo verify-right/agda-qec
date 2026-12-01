@@ -14,3 +14,14 @@
   enumerated by `Fin (m * n)` via `Data.Fin.Base.combine` and `remQuot`, is
   not coding-specific. It is kept here until agda-finite-fourier provides
   product groups.
+
+## Two representations
+
+- **`Coding.Vector` and `Coding.Vector.Bridge`.** The SAT encoding and
+  the rank certificates were developed over `Vec Bool n` with Boolean
+  checkers, the remaining results over `Fin n → Bool` with finite sums.
+  Both are kept for now, with proved equivalences of their operations
+  and distance predicates. Results are transported through the bridge
+  where a counterpart exists (for example `distance⇒correction`), and
+  vector definitions are removed once nothing depends on them. The goal
+  is a single representation.
