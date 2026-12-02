@@ -2,7 +2,7 @@
 module Coding.CyclicSpectrum where
 
 open import Coding.Binary
-open import Data.Bool.Properties using (_≟_)
+open import Data.Bool.Properties using (_≟_; ∧-conicalʳ)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality as E using (_≡_; _≢_)
 open import Relation.Nullary.Decidable using (Dec; map′; _×?_; from-yes)
@@ -17,8 +17,7 @@ open import Fourier.Characters R using (Character; value; reciprocal; order)
 -- Every unit of F₂ is one. Even odd group order does not give enough
 -- base-field characters for a nontrivial scalar character table.
 only-unit : ∀ u b → u ∧ b ≡ true → b ≡ true
-only-unit false b ()
-only-unit true b h = h
+only-unit = ∧-conicalʳ
 trivial-character : ∀ {n} (G : Group n) (c : Character G) i → value c i ≡ true
 trivial-character G c i = only-unit (value c (Group.neg G i)) (value c i) (reciprocal c i)
 

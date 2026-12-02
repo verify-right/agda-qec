@@ -2,6 +2,7 @@
 module Coding.Vector.Finite where
 
 open import Data.Bool.Base using (Bool; true; false; _∧_; _∨_; not; if_then_else_)
+open import Data.Bool.Properties using (∧-conicalˡ; ∧-conicalʳ)
 open import Data.Nat.Base using (ℕ; zero; suc; _≤_; z≤n; s≤s)
 open import Data.Vec.Base using (Vec; []; _∷_; lookup)
 import Data.Fin.Base as Fin
@@ -11,12 +12,10 @@ open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂)
 
 and-left : ∀ {a b} → a ∧ b ≡ true → a ≡ true
-and-left {true} h = refl
-and-left {false} ()
+and-left {a} {b} = ∧-conicalˡ a b
 
 and-right : ∀ {a b} → a ∧ b ≡ true → b ≡ true
-and-right {true} h = h
-and-right {false} ()
+and-right {a} {b} = ∧-conicalʳ a b
 
 both-true : ∀ {a b} → a ≡ true → b ≡ true → a ∧ b ≡ true
 both-true refl refl = refl
