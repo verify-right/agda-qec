@@ -33,6 +33,6 @@ Remaining duplicates, to be removed by transport through the bridge:
 | `Vector.Decoder`, `DecoderSearch`, `DistanceDecoder` | `Coding.BoundedDecoder` |
 | `Vector.Finite.allWithin` | `Coding.LowWeight.all-small`, `BoundedDecoder.bounded?` |
 | `Vector.Separation.separator-outside` | `Coding.Distance.outside` |
-| `Vector.LinearAlgebra` addition laws, `PauliAlgebra.dot-add`, `xor-shuffle` | pointwise ring laws, `Binary.dot-add` |
+| `Vector.LinearAlgebra` addition laws, `PauliAlgebra.dot-add` | pointwise ring laws, `Binary.dot-add` |
 | `Vector.Certificate.StabilizerWitness` | `Bridge.Code.Stabilizer` |
 | `Vector.CSS.rank` (largest independent row subset) | pivots of `LinearAlgebra.Binary.Elimination` (equality not yet proved) |

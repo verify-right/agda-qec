@@ -1,7 +1,10 @@
 {-# OPTIONS --safe --without-K #-}
 module Coding.Vector.PauliAlgebra where
 
+open import Algebra.Bundles using (CommutativeRing)
+import Algebra.Properties.CommutativeSemigroup as CommutativeSemigroupProperties
 open import Data.Bool.Base using (Bool; true; false; _xor_)
+open import Data.Bool.Properties using (xor-∧-commutativeRing)
 open import Data.Vec.Base using (Vec; []; _∷_; map)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 open import Coding.Vector.Finite
@@ -31,23 +34,10 @@ map-difference : ∀ {n} (f : Pauli → Bool) →
 map-difference f f-add [] [] = refl
 map-difference f f-add (p ∷ ps) (q ∷ qs) = cong₂ _∷_ (f-add p q) (map-difference f f-add ps qs)
 
+-- Exchanging the middle terms; xor is the addition of the Boolean ring.
 xor-shuffle : (a b c d : Bool) → (a xor b) xor (c xor d) ≡ (a xor c) xor (b xor d)
-xor-shuffle false false false false = refl
-xor-shuffle false false false true = refl
-xor-shuffle false false true false = refl
-xor-shuffle false false true true = refl
-xor-shuffle false true false false = refl
-xor-shuffle false true false true = refl
-xor-shuffle false true true false = refl
-xor-shuffle false true true true = refl
-xor-shuffle true false false false = refl
-xor-shuffle true false false true = refl
-xor-shuffle true false true false = refl
-xor-shuffle true false true true = refl
-xor-shuffle true true false false = refl
-xor-shuffle true true false true = refl
-xor-shuffle true true true false = refl
-xor-shuffle true true true true = refl
+xor-shuffle = CommutativeSemigroupProperties.medial
+  (CommutativeRing.+-commutativeSemigroup xor-∧-commutativeRing)
 
 dot-add : ∀ {n} (row a b : Bits n) → dot row (add a b) ≡ dot row a xor dot row b
 dot-add [] [] [] = refl
