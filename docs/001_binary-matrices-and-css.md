@@ -151,6 +151,6 @@ developments; it is not constructed in these two modules.
 
 ## Agda sources
 
-- [Binary matrix operations](../src/Coding/Binary.agda).
+- [Binary matrix operations](https://github.com/verify-right/agda-coding-theory/blob/b627749/src/Coding/Binary.agda).
 - [Pauli commutation](../src/Coding/Symplectic.agda).
 - [Finite sums](../src/Algebra/FiniteSums.agda).

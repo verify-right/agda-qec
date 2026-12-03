@@ -114,7 +114,7 @@ all 162 entries of each matrix with the corresponding
 
 ## Agda sources
 
-- [Commuting shifts](../src/Coding/CommutingShifts.agda).
+- [Commuting shifts](https://github.com/verify-right/agda-coding-theory/blob/b627749/src/Coding/CommutingShifts.agda).
 - [Bicycle construction](../src/Coding/Bicycle.agda).
 - [Product groups](../src/Coding/ProductGroup.agda).
 - [BB18](../src/Coding/BB18.agda).

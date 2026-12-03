@@ -14,7 +14,7 @@ revision `bfab5e9` and agda-polynomial-algebra at `51becae` in
 
 ### Binary linear algebra
 
-[Binary.agda](src/Coding/Binary.agda) represents binary vectors
+`Coding.Binary` from [agda-coding-theory](https://github.com/verify-right/agda-coding-theory/blob/b627749/src/Coding/Binary.agda) represents binary vectors
 as functions `Fin n → Bool` and matrices as functions
 `Fin m → Fin n → Bool`. Arithmetic uses the Boolean ring
 from Agda stdlib.
@@ -98,7 +98,7 @@ not arbitrary quantum errors or multiple-bit corruption.
 
 ### Bicycle codes
 
-[CommutingShifts.agda](src/Coding/CommutingShifts.agda) works over
+`Coding.CommutingShifts` from [agda-coding-theory](https://github.com/verify-right/agda-coding-theory/blob/b627749/src/Coding/CommutingShifts.agda) works over
 an arbitrary commutative ring. [Bicycle.agda](src/Coding/Bicycle.agda)
 specializes to binary matrices.
 
