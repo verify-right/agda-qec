@@ -110,6 +110,9 @@ specializes to binary matrices.
 | `Blocks.orthogonal : Commute → Orthogonal X Z` | $AB=BA\implies [A\;B][B^T\;A^T]^T=0$ | Commuting square matrices give CSS-orthogonal checks. |
 | `GroupCode.matrix-is-convolution : ∀ f i → apply (F.entry a) f i ≡ convolution (Group._∙_ G) a f i` | Group-algebra checks | The check blocks multiply by $a$ in the group algebra $\mathbb{F}_2[G]$. |
 | `GroupCode.ideal-closed : ∀ f → Kernel (F.entry a) f → Kernel (F.entry a) (apply (F.entry b) f)` | $\ker(a)$ is an ideal | The kernel of a group-algebra check is closed under multiplication by $b$. |
+| `GroupCode.polynomial-closed : ∀ {k} (p : Vec Bool k) f → Kernel (F.entry a) f → Kernel (F.entry a) (poly p (apply (F.entry b)) f)` | $\ker(a)$ is a $\mathbb F_2[b]$-module | The kernel is closed under $p(b)$ for every polynomial $p$; an instance of `Invariant.polynomial-closed`. |
+
+[Invariant.agda](src/Coding/Invariant.agda): if $\ker H$ is invariant under an operator $A$, it is invariant under $p(A)$ for every polynomial $p$ (`polynomial-closed`). Here $p(A)$ is agda-finite-fourier's `Fourier.Diagonal.apply`, the Horner form $c\,f+q(A)(Af)$. Over $\mathbb F_2$ a scalar is $0$ or $1$, so each Horner step adds a codeword or nothing. The selector identities of agda-finite-fourier's `Algebra.Selectors` degenerate over $\mathbb F_2$: $\sigma^2+\sigma=2E_+=0$. Newton selectors (`Fourier.Diagonal.Select`) only allow the nodes $0,1$, where the selector of $1$ is $X$ itself.
 
 [ProductGroup.agda](src/Coding/ProductGroup.agda) enumerates
 $G\times H$ by `Fin (m * n)` and proves the abelian group laws.

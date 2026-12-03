@@ -9,6 +9,9 @@ open import Data.Bool.Properties using (xor-same)
 import Algebra.FiniteSums R as S
 open import Fourier.Enumeration using (Group)
 import Coding.CommutingShifts R as Shifts
+import Coding.Invariant as Invariant
+open import Data.Vec.Base using (Vec)
+open import Fourier.Diagonal R using () renaming (apply to poly)
 
 module Blocks {n} (A B : Matrix n n) where
   X Z : Matrix n (n N.+ n)
@@ -56,3 +59,8 @@ module GroupCode {n} (G : Group n) (a b : Word n) where
   ideal-closed f ker i = E.trans (commutes f i) (E.trans
     (apply-cong (F.entry b) _ zero ker i)
     (E.trans (S.sum-cong n _ _ (λ j → Law.zeroʳ (F.entry b i j))) (S.sum-zero n)))
+
+  -- Hence it is closed under every polynomial in that multiplier.
+  polynomial-closed : ∀ {k} (p : Vec Bool k) f → Kernel (F.entry a) f →
+    Kernel (F.entry a) (poly p (apply (F.entry b)) f)
+  polynomial-closed = Invariant.polynomial-closed (F.entry a) (apply (F.entry b)) ideal-closed
