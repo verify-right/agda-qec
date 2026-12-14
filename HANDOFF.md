@@ -39,11 +39,25 @@ Agda 2.9.0 (2.10.0 is not installed here), `--safe --without-K`,
   `RankKronecker.rank-kronecker` alone gives only `rank (A ⊗ B)`.
 - BB18 (function-indexed `Fin n → Bool` rows) has no consumer yet.
 
-## Hypergraph-product dimension (follow-up, 2026-12-14)
+## Hypergraph-product dimension
 
-Not proved. The generic part is in agda-math (branch `minor-inverse`,
-`LinearAlgebra.KernelBasis`, `LinearAlgebra.TensorKernel`, see
-`HANDOFF-CORPUS.md` there). Obligations in agda-qec: indexing equivalence
-between `Coding.HypergraphProduct.Product` (`Matrix n p`, `Matrix n q × Matrix m p`)
-and `Vector.Matrix` over `Fin (n * p)` etc.; the nullity count of D₂ and D₁ᵀ;
-then `k = (n − a)(q − b) + (m − a)(p − b)` for the CSS code with checks D₁, D₂ᵀ.
+Proved (patched Agda 2.10.0, `--safe --without-K`, `-M8G`):
+`Coding.HypergraphProduct.Dimension.logical-dimension`,
+`N ∸ (rank hx + rank hz) ≡ (n ∸ rank A)(q ∸ rank B) + (m ∸ rank A)(p ∸ rank B)`
+with `N = p·m + q·n`, for arbitrary `Coding.Binary` matrices `A : m × n`,
+`B : p × q`. `hx = ∂₂ᵀ`, `hz = ∂₁` as `Coding.Vector` matrices.
+`agree₂`, `agree₁`: the executable `Product.boundary₂/₁` equal the matrices
+on flattened vectors; `Commutation.commutes`: ∂₁∂₂ = 0 from `Product.chain`.
+`DimensionExamples`: zero, identity, rank-deficient, rectangular, 3 × 3 toric (k = 2).
+
+Generic part (agda-math, branch `minor-inverse`): `KernelBasis`,
+`TensorKernel`, `KernelDimension`, `TensorKernelNullity`,
+`HypergraphDimension` (any finite field).
+
+Check times (one module at a time): `Dimension` about 85 s and 3.3 GB on a
+cold interface (`agree₁` and `logical-dimension` dominate), `Commutation`
+31 s, `DimensionExamples` 35 s (toric case). No distance claim.
+
+Not done: general-`l` toric theorem (rank of the cycle incidence matrix is
+checked only for `l = 2`); equality with `LinearAlgebra.Binary.Elimination`;
+BB18; use of `logical-dimension` inside `checkClaimedRanks` examples.
