@@ -29,7 +29,7 @@ open import LinearAlgebra.TensorKernel iso₂ inverse₂ nontrivial₂ using (_�
 open import LinearAlgebra.RankTranspose iso₂ inverse₂ nontrivial₂ using (dot-sym)
 open import LinearAlgebra.ImageCount iso₂ inverse₂ nontrivial₂ using (_∙_)
 import Matrix.Kronecker (CommutativeRing.commutativeSemiring 𝔽₂) as KR
-open import LinearAlgebra.HypergraphDimension iso₂ inverse₂ nontrivial₂ using (∂₁; ∂₂; ∂₁ᵀ; hypergraph-dimension)
+open import LinearAlgebra.HypergraphDimension iso₂ inverse₂ nontrivial₂ using (∂₁; ∂₂; ∂₁ᵀ; hypergraph-dimension; dimension-∸)
 open CommutativeRing 𝔽₂ using () renaming (_*_ to _⋆_)
 
 import Algebra.FiniteSums B.R as S
@@ -165,3 +165,85 @@ module _ {m n p q} (A : B.Matrix m n) (Bm : B.Matrix p q) where
         (trans (KV.vec-entry {m} {q} (KR.I {m} KR.· Vg KR.· ((Bg′ KR.ᵀ) KR.ᵀ)) i j)
         (trans (∙-congˡ ((Bg′ KR.ᵀ) KR.ᵀ) (I-∙ Vg) i j)
                (trans (dot-sym (λ l → Vg i l) (λ l → Bg′ l j)) (sym (bit-dot′ (B.tr Bm j) (v i)))))))
+
+------------------------------------------------------------------------
+-- The CSS code and its logical dimension
+
+open import Data.Nat.Base using (_∸_)
+open import Data.Nat.Properties using (m+n∸m≡n; m+n∸n≡m; *-comm)
+import Data.Nat.Properties as ℕP
+open import Data.Vec.Base using (Vec)
+open import Coding.Vector.Rank.Generic using (enc; dec; enc-dec; rank≡elimination)
+open import LinearAlgebra.RankTranspose iso₂ inverse₂ nontrivial₂ using (rank-cong; rank-transpose)
+
+private
+  ν≡∸ : ∀ {r ν c} → r + ν ≡ c → ν ≡ c ∸ r
+  ν≡∸ {r} {ν} refl = sym (m+n∸m≡n r ν)
+
+module _ {m n p q} (A : B.Matrix m n) (Bm : B.Matrix p q) where
+  -- Vector forms of A and B.
+  Av : V.Matrix m n
+  Av = tabulate (λ i → Bridge.bits (A i))
+
+  Bv : V.Matrix p q
+  Bv = tabulate (λ i → Bridge.bits (Bm i))
+
+  -- Check matrices of the CSS code: X checks ∂₂ᵀ, Z checks ∂₁, on the
+  -- p·m + q·n edge variables.
+  hx : V.Matrix (p * n) (p * m + q * n)
+  hx = dec (∂₂ (Ag A Bm) (Bg A Bm) KR.ᵀ)
+
+  hz : V.Matrix (q * m) (p * m + q * n)
+  hz = dec (∂₁ (Ag A Bm) (Bg A Bm))
+
+  code : V.Code (p * m + q * n) (p * n) (q * m)
+  code = V.css hx hz
+
+  private
+    enc-Av : ∀ i j → enc Av i j ≡ Ag A Bm i j
+    enc-Av i j = cong bit (trans (cong (λ r → lookup r j) (lookup∘tabulate _ i)) (lookup∘tabulate _ j))
+
+    enc-Bv : ∀ i j → enc Bv i j ≡ Bg A Bm i j
+    enc-Bv i j = cong bit (trans (cong (λ r → lookup r j) (lookup∘tabulate _ i)) (lookup∘tabulate _ j))
+
+    rank-hx : V.rank hx ≡ G.Solve.rank (∂₂ (Ag A Bm) (Bg A Bm))
+    rank-hx = trans (rank≡elimination hx)
+      (trans (rank-cong (enc-dec (∂₂ (Ag A Bm) (Bg A Bm) KR.ᵀ))) (rank-transpose (∂₂ (Ag A Bm) (Bg A Bm))))
+
+    rank-hz : V.rank hz ≡ G.Solve.rank (∂₁ (Ag A Bm) (Bg A Bm))
+    rank-hz = trans (rank≡elimination hz) (rank-cong (enc-dec (∂₁ (Ag A Bm) (Bg A Bm))))
+
+    rank-Av : V.rank Av ≡ G.Solve.rank (Ag A Bm)
+    rank-Av = trans (rank≡elimination Av) (rank-cong enc-Av)
+
+    rank-Bv : V.rank Bv ≡ G.Solve.rank (Bg A Bm)
+    rank-Bv = trans (rank≡elimination Bv) (rank-cong enc-Bv)
+
+  -- Logical dimension of the hypergraph-product code:
+  --   k = (n − rank A)(q − rank B) + (m − rank A)(p − rank B).
+  logical-dimension :
+    (p * m + q * n) ∸ (V.rank hx + V.rank hz)
+      ≡ (n ∸ V.rank Av) * (q ∸ V.rank Bv) + (m ∸ V.rank Av) * (p ∸ V.rank Bv)
+  logical-dimension =
+    trans (cong₂ (λ x y → (p * m + q * n) ∸ (x + y)) rank-hx rank-hz)
+    (trans (dimension-∸ n m p q (G.Solve.rank Ag′) (G.Solve.rank Bg′) νA νAᵀ νB νT r₁ r₂
+              (hypergraph-dimension Ag′ Bg′) νA≡ νAᵀ≡ νB≡ νT≡)
+           (cong₂ (λ a b → (n ∸ a) * (q ∸ b) + (m ∸ a) * (p ∸ b)) (sym rank-Av) (sym rank-Bv)))
+    where
+    Ag′ = Ag A Bm
+    Bg′ = Bg A Bm
+    νA = G.Solve.nullity Ag′
+    νB = G.Solve.nullity Bg′
+    νAᵀ = G.Solve.nullity (Ag′ KR.ᵀ)
+    νT = G.Solve.nullity (Bg′ KR.ᵀ)
+    r₁ = G.Solve.rank (∂₁ Ag′ Bg′)
+    r₂ = G.Solve.rank (∂₂ Ag′ Bg′)
+
+    νA≡ : νA ≡ n ∸ G.Solve.rank Ag′
+    νA≡ = ν≡∸ (G.Solve.rank-nullity Ag′)
+    νAᵀ≡ : νAᵀ ≡ m ∸ G.Solve.rank Ag′
+    νAᵀ≡ = ν≡∸ (trans (cong (_+ νAᵀ) (sym (rank-transpose Ag′))) (G.Solve.rank-nullity (Ag′ KR.ᵀ)))
+    νB≡ : νB ≡ q ∸ G.Solve.rank Bg′
+    νB≡ = ν≡∸ (G.Solve.rank-nullity Bg′)
+    νT≡ : νT ≡ p ∸ G.Solve.rank Bg′
+    νT≡ = ν≡∸ (trans (cong (_+ νT) (sym (rank-transpose Bg′))) (G.Solve.rank-nullity (Bg′ KR.ᵀ)))
