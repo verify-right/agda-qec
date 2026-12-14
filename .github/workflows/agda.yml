@@ -31,9 +31,30 @@ jobs:
           ref: bfab5e9732f0129e5152ee2810161a280a9d5dfa
           path: _deps/agda-finite-fourier
 
+      - uses: actions/checkout@v5
+        with:
+          repository: verify-right/agda-probability
+          ref: b8da29e880bbe06b96ec59a7765cd849fb5ab0c5
+          path: _deps/agda-probability
+
+      - uses: actions/checkout@v5
+        with:
+          repository: verify-right/agda-coding-theory
+          ref: e6705095ca404e4e63f0d4769cfc196cf2406759
+          path: _deps/agda-coding-theory
+
+      - uses: actions/checkout@v5
+        with:
+          repository: verify-right/agda-linear-algebra
+          ref: a9d52d3
+          path: _deps/agda-linear-algebra
+
       - run: |
           echo "$GITHUB_WORKSPACE/_deps/agda-polynomial-algebra/agda-polynomial-algebra.agda-lib" >> "${{ steps.agda.outputs.agda-dir }}/libraries"
           echo "$GITHUB_WORKSPACE/_deps/agda-finite-fourier/agda-finite-fourier.agda-lib" >> "${{ steps.agda.outputs.agda-dir }}/libraries"
+          for lib in agda-probability agda-coding-theory agda-linear-algebra; do
+            echo "$GITHUB_WORKSPACE/_deps/$lib/$lib.agda-lib" >> "${{ steps.agda.outputs.agda-dir }}/libraries"
+          done
 
       - uses: actions/cache@v4
         with:

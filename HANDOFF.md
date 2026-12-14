@@ -4,7 +4,7 @@
 
 `Coding.Vector.Rank.Generic.rank≡elimination : rank H ≡ G.Solve.rank (enc H)`
 for `H : Matrix m n` over `Bool`, where `G.Solve.rank` is the pivot count of
-agda-math `LinearAlgebra.Elimination` over `Fin 2`. Proved from the generic
+agda-linear-algebra `LinearAlgebra.Elimination` over `Fin 2`. Proved from the generic
 `RankCertificate` (factorization through r dimensions and a nonzero r × r
 minor); no third rank definition and no evaluation of independent subsets.
 See `docs/009_rank-certificates.md`.
@@ -50,7 +50,7 @@ with `N = p·m + q·n`, for arbitrary `Coding.Binary` matrices `A : m × n`,
 on flattened vectors; `Commutation.commutes`: ∂₁∂₂ = 0 from `Product.chain`.
 `DimensionExamples`: zero, identity, rank-deficient, rectangular, 3 × 3 toric (k = 2).
 
-Generic part (agda-math, branch `minor-inverse`): `KernelBasis`,
+Generic part (now agda-linear-algebra; originally agda-math branch `minor-inverse`): `KernelBasis`,
 `TensorKernel`, `KernelDimension`, `TensorKernelNullity`,
 `HypergraphDimension` (any finite field).
 
@@ -61,3 +61,18 @@ cold interface (`agree₁` and `logical-dimension` dominate), `Commutation`
 Not done: general-`l` toric theorem (rank of the cycle incidence matrix is
 checked only for `l = 2`); equality with `LinearAlgebra.Binary.Elimination`;
 BB18; use of `logical-dimension` inside `checkClaimedRanks` examples.
+
+## Dependency on agda-math removed
+
+`agda-qec.agda-lib` depends on `agda-linear-algebra` (local commit `a9d52d3`,
+unpublished) instead of `agda-math`. The CI workflow checks out
+agda-probability, agda-coding-theory and agda-linear-algebra at the pinned
+local tips; those commits are not on any remote yet and must be pushed
+before CI can run. Checked with a library file listing only stdlib,
+agda-probability, agda-polynomial-algebra, agda-number-theory,
+agda-finite-fourier, agda-coding-theory, agda-linear-algebra and agda-qec.
+
+All 83 `src` modules type-check one by one (exit status 0 each) with
+patched Agda 2.10.0, `-M8G`, and the library list above (no agda-math). The
+slowest is `Coding.BB18Basis` (158 s); `Coding.HypergraphProduct.Dimension`
+is cold-checked in about 85 s.
