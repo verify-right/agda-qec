@@ -8,6 +8,13 @@
   [agda-finite-fourier](https://github.com/verify-right/agda-finite-fourier)
   instead of being copied. CI pins the revision.
 
+- **agda-math as a library dependency.** `Coding.Vector.Rank.Generic`
+  imports `LinearAlgebra.Elimination`, `RankCertificate`, `RankMinors`
+  and `Ring.FiniteTable` to identify the rank by independent rows with
+  the pivot count of generic elimination over 𝔽₂. Only these modules and
+  their imports are loaded. `Coding.Vector.Rank.Selected` does not
+  import agda-math; the dual-vector lower bound is usable without it.
+
 ## Placement
 
 - **`Coding.ProductGroup`.** The product of two `Fourier.Enumeration.Group`s,
@@ -35,4 +42,4 @@ Remaining duplicates, to be removed by transport through the bridge:
 | `Vector.Separation.separator-outside` | `Coding.Distance.outside` |
 | `Vector.LinearAlgebra` addition laws, `PauliAlgebra.dot-add` | pointwise ring laws, `Binary.dot-add` |
 | `Vector.Certificate.StabilizerWitness` | `Bridge.Code.Stabilizer` |
-| `Vector.CSS.rank` (largest independent row subset) | pivots of `LinearAlgebra.Binary.Elimination` (equality not yet proved) |
+| `Vector.CSS.rank` (largest independent row subset) | pivots of `LinearAlgebra.Binary.Elimination` (equality with generic elimination in agda-math: `Vector.Rank.Generic.rank≡elimination`; with `Binary.Elimination` not yet proved) |

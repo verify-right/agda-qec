@@ -64,10 +64,51 @@ The DM13 matrices printed in the
 [arXiv v2 preprint](https://arxiv.org/abs/2305.06378v2) do not commute
 (`preprint-rejected`); those of the published article do.
 
-## Relation to elimination
+## Equality with generic elimination
 
-The number of pivots found by [Gaussian elimination](004_gaussian-elimination.md)
-is another description of rank. Their equality is not yet proved.
+`LinearAlgebra.Elimination` in agda-math computes the number of pivots
+of a matrix over a finite field. `Coding.Vector.Rank.Generic` proves for
+every Boolean matrix $H$
+
+$$
+\mathrm{rank}(H)=\mathrm{pivots}(\mathrm{enc}\,H)\qquad
+(\texttt{rank≡elimination}),
+$$
+
+where $\mathrm{enc}$ replaces `false`, `true` by $0,1\in\mathrm{Fin}\,2=\mathbb{F}_2$.
+No third rank is defined. The proof transports the generic certificate
+of `LinearAlgebra.RankCertificate`: a factorization $H=CE$ through $r$
+dimensions and a nonzero $r\times r$ minor $H[T,S]$.
+
+- **Upper bound.** Decoding $C$ and $E$ to Boolean matrices gives
+  $H_i=\sum_l C_{il}E_l$, so `factorized-upper` yields
+  $\mathrm{rank}(H)\le r$. The pointwise laws `bit-dot` and
+  `bit-lincomb` show that `lincomb` and `dot` encode to the generic sums.
+- **Lower bound.** A nonzero determinant gives a right inverse $N$ of
+  $M=H[T,S]$ (`right-inverse`, adjugate over the inverse of $\det M$).
+  Put $u_i=\sum_b N_{bi}\,e_{S_b}$. Then
+  $u_i\cdot h_{T_j}=\sum_b N_{bi}M_{jb}=(MN)_{ji}=\delta_{ij}$.
+  `biorthogonal-rank` (`Coding.Vector.Rank.Selected`) shows that such
+  pairs give $r$ independent rows. If $\sum_k c_kh_k=0$ with $c$
+  supported on $T$, pairing with $u_i$ gives $c_{T_i}=0$.
+  Unlike `dual-independent`, no triangular order is needed, so $T$ need
+  not be sorted. Distinctness of the $T_i$ follows from the pairing.
+
+The reference rank is exponential to evaluate; pivots are cubic.
+`Coding.Vector.Rank.GenericCSS.checkEliminated-sound` therefore takes
+the ranks from elimination instead of from a hand-written
+`RankCertificate`. `Coding.Vector.Examples.GenericRank` computes the
+ranks by `refl` for a zero matrix (rank 0), the Steane check matrix
+(full row rank 3), a matrix with a repeated row, and five rows with two
+dependencies, and verifies the Steane and DM13 parameters.
+
+This identifies logical dimensions only. Distance bounds are unchanged:
+`checkClaimedRanks` still runs the distance checks of
+`Coding.Vector.DistanceCertificate`.
+
+The equality with the Boolean elimination of
+`LinearAlgebra.Binary.Elimination`, which uses `Fin n → Bool` rows, is
+not proved.
 
 ## Agda sources
 
@@ -75,6 +116,10 @@ is another description of rank. Their equality is not yet proved.
   [dual independence](../src/Coding/Vector/Rank/DualIndependence.agda),
   [factorization](../src/Coding/Vector/Rank/Factorization.agda),
   [certificates](../src/Coding/Vector/Rank/Dual.agda).
+- [Generic elimination](../src/Coding/Vector/Rank/Generic.agda),
+  [selected rows](../src/Coding/Vector/Rank/Selected.agda),
+  [CSS ranks](../src/Coding/Vector/Rank/GenericCSS.agda),
+  [examples](../src/Coding/Vector/Examples/GenericRank.agda).
 - [CSS certificates](../src/Coding/Vector/Certificate.agda),
   [distance certificates](../src/Coding/Vector/DistanceCertificate.agda).
 - [Steane](../src/Coding/Vector/Examples/Steane.agda),
