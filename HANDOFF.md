@@ -38,3 +38,12 @@ Agda 2.9.0 (2.10.0 is not installed here), `--safe --without-K`,
   Boolean `Coding.HypergraphProduct` (function-indexed) to `Vector.Matrix`.
   `RankKronecker.rank-kronecker` alone gives only `rank (A ⊗ B)`.
 - BB18 (function-indexed `Fin n → Bool` rows) has no consumer yet.
+
+## Hypergraph-product dimension (follow-up, 2026-12-14)
+
+Not proved. The generic part is in agda-math (branch `minor-inverse`,
+`LinearAlgebra.KernelBasis`, `LinearAlgebra.TensorKernel`, see
+`HANDOFF-CORPUS.md` there). Obligations in agda-qec: indexing equivalence
+between `Coding.HypergraphProduct.Product` (`Matrix n p`, `Matrix n q × Matrix m p`)
+and `Vector.Matrix` over `Fin (n * p)` etc.; the nullity count of D₂ and D₁ᵀ;
+then `k = (n − a)(q − b) + (m − a)(p − b)` for the CSS code with checks D₁, D₂ᵀ.
