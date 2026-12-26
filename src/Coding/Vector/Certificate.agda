@@ -82,25 +82,42 @@ record Verified {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) : Set
     correct : (a b : Vec Pauli n) → weight a ≤ half (pred d) → weight b ≤ half (pred d) →
       synX c a ≡ synX c b → synZ c a ≡ synZ c b → StabilizerWitness c (difference a b)
 
-check-sound : ∀ {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) →
-  check c k d w ≡ true → Verified c k d w
-check-sound {n} c k d w h with unpack8
+-- Certificates differ only in how they establish the distance bound and the
+-- correction property: `low` and `corr` are the conjuncts checked for them, and
+-- `bounded` and `corrects` turn these into the two properties.
+certify : ∀ {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) (low corr : Bool) →
+  ((d ≡ zero → ⊥) → low ≡ true →
+    (e : Vec Pauli n) → weight e ≤ pred d → logical c e ≡ false) →
+  ((d ≡ zero → ⊥) → low ≡ true → corr ≡ true →
+    (a b : Vec Pauli n) → weight a ≤ half (pred d) → weight b ≤ half (pred d) →
+    synX c a ≡ synX c b → synZ c a ≡ synZ c b → StabilizerWitness c (difference a b)) →
+  commutes c ∧ (natLe (rank (hx c) + rank (hz c)) n ∧
+    (natEq (n ∸ (rank (hx c) + rank (hz c))) k ∧ (not (natEq d zero) ∧
+    (low ∧ (logical c w ∧ (natEq (weight w) d ∧ corr)))))) ≡ true →
+  Verified c k d w
+certify {n} c k d w low corr bounded corrects h with unpack8
   (commutes c) (natLe (rank (hx c) + rank (hz c)) n)
   (natEq (n ∸ (rank (hx c) + rank (hz c))) k) (not (natEq d zero))
-  (distanceLower c d) (logical c w) (natEq (weight w) d) (correction c (half (pred d))) h
-... | all8 cm fit keq pos low logw weq corr = record
+  low (logical c w) (natEq (weight w) d) corr h
+... | all8 cm fit keq pos lowt logw weq cort = record
   { commute = commutes-sound c cm
   ; ranks-fit = natLe-sound fit
   ; k-formula = natEq-sound keq
   ; d-positive = positive d pos
-  ; lower-bound = distance-lower-sound c d low
+  ; lower-bound = bounded (positive d pos) lowt
   ; witness-undetectable = and-left logw
   ; witness-nontrivial = λ st → false≠true
       (trans (sym (not-true (and-right logw))) (stabilizer-complete c w st))
   ; witness-weight = natEq-sound weq
-  ; correct = λ a b wa wb sx sz → stabilizer-sound c (difference a b)
-      (correction-sound c (half (pred d)) corr a b wa wb (syndromeEq-complete c a b sx sz))
+  ; correct = corrects (positive d pos) lowt cort
   }
+
+check-sound : ∀ {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) →
+  check c k d w ≡ true → Verified c k d w
+check-sound c k d w = certify c k d w (distanceLower c d) (correction c (half (pred d)))
+  (λ _ → distance-lower-sound c d)
+  (λ _ _ corr a b wa wb sx sz → stabilizer-sound c (difference a b)
+    (correction-sound c (half (pred d)) corr a b wa wb (syndromeEq-complete c a b sx sz)))
 
 -- The lower bound excludes all nontrivial zero-syndrome Pauli strings up to
 -- d-1, stated using explicit row-span witnesses rather than checker booleans.

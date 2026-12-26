@@ -59,10 +59,10 @@ checked⇒verified : ∀ {n rx rz rankX rankZ} (c : Code n rx rz)
   (cx : RankCertificate n rx rankX) (cz : RankCertificate n rz rankZ)
   (k d : ℕ) (w : Vec Pauli n) → DistanceAtLeast c d →
   checkWithRanks c cx cz k d w ≡ true → Verified c k d w
-checked⇒verified {n} {rankX = rankX} {rankZ} c cx cz k d w lower h
-  with unpack8 (commutes c) (natLe (rank (hx c) + rank (hz c)) n)
-    (natEq (n ∸ (rank (hx c) + rank (hz c))) k) (not (natEq d zero)) true
-    (logical c w) (natEq (weight w) d) true payload-ok
+checked⇒verified {rankX = rankX} {rankZ} c cx cz k d w lower h =
+  certify c k d w true true (λ d≢0 _ → boolean-lower c d d≢0 lower)
+    (λ d≢0 _ _ → distance⇒correction c d (half (pred d)) lower (half-radius d d≢0))
+    payload-ok
   where
   x-ok : rankCheck (hx c) cx ≡ true
   x-ok = and-left {a = rankCheck (hx c) cx}
@@ -77,18 +77,6 @@ checked⇒verified {n} {rankX = rankX} {rankZ} c cx cz k d w lower h
   payload-ok : checkClaims c (rank (hx c)) (rank (hz c)) k d w ≡ true
   payload-ok = trans (sym (claims-agree c rankX rankZ k d w
     (rankCheck-sound (hx c) cx x-ok) (rankCheck-sound (hz c) cz z-ok))) claims-ok
-... | all8 cm fit keq pos _ logw weq _ = record
-  { commute = commutes-sound c cm
-  ; ranks-fit = natLe-sound fit
-  ; k-formula = natEq-sound keq
-  ; d-positive = positive d pos
-  ; lower-bound = boolean-lower c d (positive d pos) lower
-  ; witness-undetectable = and-left logw
-  ; witness-nontrivial = λ st → false≠true
-      (trans (sym (not-true (and-right logw))) (stabilizer-complete c w st))
-  ; witness-weight = natEq-sound weq
-  ; correct = distance⇒correction c d (half (pred d)) lower (half-radius d (positive d pos))
-  }
 
 -- The compiled parameter is constructively supplied by `compile`; its
 -- correctness proof is a field of Compiled, not an unverified assumption.

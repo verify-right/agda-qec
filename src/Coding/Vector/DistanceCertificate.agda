@@ -34,20 +34,7 @@ checkDistance {n} c k d witness = commutes c ∧
 -- The original full certificate; correction is derived from distance.
 checkDistance-sound : ∀ {n rx rz} (c : Code n rx rz) (k d : ℕ) (w : Vec Pauli n) →
   checkDistance c k d w ≡ true → Verified c k d w
-checkDistance-sound {n} c k d w h with unpack8
-  (commutes c) (natLe (rank (hx c) + rank (hz c)) n)
-  (natEq (n ∸ (rank (hx c) + rank (hz c))) k) (not (natEq d zero))
-  (distanceLower c d) (logical c w) (natEq (weight w) d) true h
-... | all8 cm fit keq pos low logw weq _ = record
-  { commute = commutes-sound c cm
-  ; ranks-fit = natLe-sound fit
-  ; k-formula = natEq-sound keq
-  ; d-positive = positive d pos
-  ; lower-bound = distance-lower-sound c d low
-  ; witness-undetectable = and-left logw
-  ; witness-nontrivial = λ st → false≠true
-      (trans (sym (not-true (and-right logw))) (stabilizer-complete c w st))
-  ; witness-weight = natEq-sound weq
-  ; correct = distance⇒correction c d (half (pred d)) (distanceLower-sound c d low)
-      (half-radius d (positive d pos))
-  }
+checkDistance-sound c k d w = certify c k d w (distanceLower c d) true
+  (λ _ → distance-lower-sound c d)
+  (λ d≢0 low _ → distance⇒correction c d (half (pred d)) (distanceLower-sound c d low)
+    (half-radius d d≢0))
