@@ -24,7 +24,8 @@ import Matrix.KroneckerVec (CommutativeRing.commutativeSemiring 𝔽₂) as KV
 private
   iso₂ = CommutativeRing.isCommutativeRing 𝔽₂
 
-open import LinearAlgebra.TensorKernelNullity iso₂ inverse₂ nontrivial₂ using (stack; I-∙; ∙-Iᵀ; I-sym)
+open import LinearAlgebra.TensorKernelNullity iso₂ inverse₂ nontrivial₂ using (I-∙; ∙-Iᵀ; I-sym)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.TensorKernel iso₂ inverse₂ nontrivial₂ using (_≈_; ≈-trans; ∙-congˡ)
 open import LinearAlgebra.RankTranspose iso₂ inverse₂ nontrivial₂ using (dot-sym)
 open import LinearAlgebra.ImageCount iso₂ inverse₂ nontrivial₂ using (_∙_)
